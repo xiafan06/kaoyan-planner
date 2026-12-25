@@ -305,6 +305,35 @@
     </div>
   </div>
 
+  <!-- 专注倒计时弹窗 -->
+  <div class="modal-backdrop hidden" id="timerModalBackdrop">
+    <div class="modal-sheet timer-sheet" role="dialog" aria-modal="true" aria-labelledby="timerTaskTitle">
+      <div class="modal-header">
+        <div>
+          <span class="badge badge-math" id="timerSubjectBadge">数学一</span>
+          <h3 id="timerTaskTitle" style="margin-top:6px;">专注倒计时</h3>
+        </div>
+        <button class="icon-btn" id="closeTimerBtn" aria-label="关闭">×</button>
+      </div>
+      <div class="timer-ring-wrap">
+        <svg class="timer-svg" viewBox="0 0 180 180">
+          <circle class="timer-track" cx="90" cy="90" r="76" fill="none" stroke-width="10"></circle>
+          <circle class="timer-progress" id="timerProgressCircle" cx="90" cy="90" r="76" fill="none" stroke-width="10" stroke-linecap="round" transform="rotate(-90 90 90)"></circle>
+        </svg>
+        <div class="timer-center">
+          <div class="timer-clock" id="timerClock">45:00</div>
+          <div class="timer-status" id="timerStatus">准备开始</div>
+        </div>
+      </div>
+      <div class="timer-actions">
+        <button class="primary-btn" id="timerToggleBtn">开始专注</button>
+        <button class="ghost-btn" id="timerResetBtn">重置</button>
+        <button class="ghost-btn success-btn" id="timerFinishBtn">完成并打卡</button>
+      </div>
+      <button class="timer-bind-link" id="timerBindLinkBtn">想跳转外部网页？点此绑定该科链接</button>
+    </div>
+  </div>
+
   <!-- 轻提示 -->
   <div class="toast" id="toast"></div>
 
