@@ -176,6 +176,32 @@
         </div>
 
         <div class="card">
+          <h3 class="card-title">「去完成」默认跳转绑定</h3>
+          <p class="card-desc">给各科绑定常用网页或 App 协议链接（如 B站课程、网盘笔记、不背单词），任务卡片就会出现「去完成」按钮；单条任务也可在新增时单独指定链接。</p>
+          <div class="link-bindings" id="subjectLinkBindings">
+            <label class="field">
+              <span>数学一（如网课 / 笔记链接）</span>
+              <input type="text" data-subj-link="math" placeholder="https://www.bilibili.com/..." />
+            </label>
+            <label class="field">
+              <span>408（如思维导图 / 课程链接）</span>
+              <input type="text" data-subj-link="cs408" placeholder="https://..." />
+            </label>
+            <label class="field">
+              <span>英语一（如背词 App / 课程链接）</span>
+              <input type="text" data-subj-link="english" placeholder="https://... 或 app 协议" />
+            </label>
+            <label class="field">
+              <span>政治</span>
+              <input type="text" data-subj-link="politics" placeholder="https://..." />
+            </label>
+          </div>
+          <div class="btn-row" style="margin-top:10px;">
+            <button class="primary-btn" id="saveSubjectLinksBtn">保存跳转绑定</button>
+          </div>
+        </div>
+
+        <div class="card">
           <h3 class="card-title">粘贴 JSON 一键更新计划</h3>
           <p class="card-desc">把新拆解好的计划 JSON 粘贴到下方，点击导入即可追加或覆盖。</p>
           <textarea class="json-input" id="jsonImportInput" placeholder='{"tasksByDate": {"2026-12-26": [...]}}'></textarea>
@@ -263,6 +289,10 @@
         <label class="field">
           <span>备注（可选）</span>
           <input type="text" id="taskNoteInput" maxlength="80" placeholder="例如：课后选择题第1-15题" />
+        </label>
+        <label class="field">
+          <span>去完成跳转链接（可选，留空则用该科默认绑定）</span>
+          <input type="text" id="taskLinkInput" maxlength="300" placeholder="https://... 或 bilibili:// 等 App 协议" />
         </label>
         <label class="checkbox-row">
           <input type="checkbox" id="taskMinModeInput" />
