@@ -201,16 +201,16 @@
           </div>
         </div>
 
-        <div class="card">
-          <h3 class="card-title">粘贴 JSON 一键更新计划</h3>
-          <p class="card-desc">把新拆解好的计划 JSON 粘贴到下方，点击导入即可追加或覆盖。</p>
+        <details class="card">
+          <summary class="card-title" style="cursor:pointer;">高级：JSON 导入更新（一般不用管）</summary>
+          <p class="card-desc" style="margin-top:8px;">仅用于批量导入我帮你生成的整套新计划 JSON。</p>
           <textarea class="json-input" id="jsonImportInput" placeholder='{"tasksByDate": {"2026-12-26": [...]}}'></textarea>
           <div class="btn-row">
             <button class="primary-btn" id="importPasteBtn">导入粘贴内容</button>
             <button class="ghost-btn" id="importFileBtn">选择文件</button>
             <input type="file" id="importFileInput" accept=".json,application/json" hidden />
           </div>
-        </div>
+        </details>
 
         <div class="card">
           <h3 class="card-title">备份与管理</h3>
