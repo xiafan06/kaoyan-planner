@@ -434,9 +434,20 @@ html, body {
   cursor: pointer;
 }
 
+.mini-btn.go {
+  color: #fff;
+  background: var(--primary);
+}
+
 .mini-btn.danger {
   color: var(--danger);
   background: var(--danger-soft);
+}
+
+.link-bindings {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 .empty-state {
