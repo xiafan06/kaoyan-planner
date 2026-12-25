@@ -767,8 +767,18 @@
       saveState();
       renderToday();
     } else if (action === 'go') {
+      const task = list[idx];
       const rawUrl = (actionBtn.dataset.link || '').trim();
-      openTimerModal(list[idx], rawUrl);
+      const isVocabTask = task.subject === 'english' && /单词|核心词|背词|词汇/.test(task.title);
+      if (isVocabTask) {
+        if (rawUrl) {
+          openExternalLink(rawUrl);
+        } else {
+          toast('英语背词无需计时，背完直接勾选打卡即可！');
+        }
+        return;
+      }
+      openTimerModal(task, rawUrl);
       return;
     } else if (action === 'postpone') {
       const [item] = list.splice(idx, 1);
