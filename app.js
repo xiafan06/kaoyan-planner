@@ -190,7 +190,7 @@
               </div>
             </div>
             <div class="task-actions">
-              ${!t.done && targetLink ? `<button class="mini-btn go" data-action="go" data-link="${escapeHtml(targetLink)}">去完成</button>` : ''}
+              ${!t.done ? `<button class="mini-btn go" data-action="go" data-link="${escapeHtml(targetLink)}" data-subject="${t.subject}">${targetLink ? '去完成' : '绑链接'}</button>` : ''}
               ${!t.done ? `<button class="mini-btn" data-action="postpone">顺延</button>` : ''}
               <button class="mini-btn danger" data-action="delete">删</button>
             </div>
@@ -564,7 +564,14 @@
       renderToday();
     } else if (action === 'go') {
       const rawUrl = (actionBtn.dataset.link || '').trim();
-      if (!rawUrl) return;
+      if (!rawUrl) {
+        switchTab('settings');
+        const subj = actionBtn.dataset.subject;
+        const targetInput = document.querySelector(`[data-subj-link="${subj}"]`);
+        if (targetInput) targetInput.focus();
+        toast('先在这里粘贴该科网址并点保存');
+        return;
+      }
       if (/^https?:\/\//i.test(rawUrl)) {
         window.open(rawUrl, '_blank', 'noopener,noreferrer');
       } else {
