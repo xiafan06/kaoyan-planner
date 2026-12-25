@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kaoyan-planner-v10';
+const CACHE_NAME = 'kaoyan-planner-v11';
 const ASSETS = [
   './',
   './index.html',
