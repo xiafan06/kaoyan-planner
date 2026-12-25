@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+  <meta name="theme-color" content="#2563eb" id="metaThemeColor" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>研途 · 2028计算机考研计划</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 顶部栏 -->
+    <header class="top-bar">
+      <div class="brand">
+        <img src="./icon.svg" alt="研途" class="brand-icon" />
+        <div>
+          <h1 class="brand-title">研途计划</h1>
+          <p class="brand-sub" id="countdownText">距2028考研还有 -- 天</p>
+        </div>
+      </div>
+      <div class="streak-badge" id="streakBadge" title="连续打卡天数">
+        <span>🔥</span>
+        <span id="streakCount">0</span>
+        <span class="streak-unit">天</span>
+      </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+      <!-- 1. 今日计划 -->
+      <section class="tab-panel active" id="panel-today">
+        <div class="today-layout">
+          <div class="today-sidebar">
+            <div class="hero-card">
+              <div class="date-row">
+                <button class="icon-btn" id="prevDayBtn" aria-label="前一天">‹</button>
+                <div class="date-center">
+                  <div class="date-title" id="currentDateTitle">今天</div>
+                  <div class="date-sub" id="currentDateSub">2026年12月25日 星期五</div>
+                </div>
+                <button class="icon-btn" id="nextDayBtn" aria-label="后一天">›</button>
+              </div>
+
+              <!-- 弹性模式切换 -->
+              <div class="mode-switch" role="tablist" aria-label="今日学习模式">
+                <button class="mode-btn active" data-mode="standard">标准 5-7h</button>
+                <button class="mode-btn" data-mode="minimum">保底 1-2h</button>
+                <button class="mode-btn" data-mode="buffer">机动顺延</button>
+              </div>
+
+              <div class="mode-hint" id="modeHint">
+                理想状态：按计划推进数一、408、英语一，专注深学。
+              </div>
+
+              <!-- 进度条 -->
+              <div class="progress-wrap">
+                <div class="progress-meta">
+                  <span id="progressLabel">已完成 0 / 0 项</span>
+                  <span id="progressHours">0 / 0 分钟</span>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                </div>
+              </div>
+
+              <!-- 机动顺延快捷操作 -->
+              <div class="buffer-banner hidden" id="bufferBanner">
+                <p>今天有临时安排没法去图书馆？点一下把未完成任务顺延到明天，不积压不焦虑。</p>
+                <button class="primary-btn small" id="postponeAllBtn">一键顺延未完成到明天</button>
+              </div>
+            </div>
+
+            <!-- 科目筛选 -->
+            <div class="filter-chips" id="subjectFilters">
+              <button class="chip active" data-subject="all">全部</button>
+              <button class="chip" data-subject="math">数学一</button>
+              <button class="chip" data-subject="cs408">408</button>
+              <button class="chip" data-subject="english">英语一</button>
+              <button class="chip" data-subject="politics">政治</button>
+              <button class="chip" data-subject="review">复盘</button>
+            </div>
+          </div>
+
+          <div class="today-main">
+            <!-- 任务列表 -->
+            <div class="task-list" id="taskList"></div>
+
+            <div class="quick-actions-row">
+              <button class="ghost-btn" id="generateFromTemplateBtn">从模板填充今日</button>
+              <button class="ghost-btn" id="jumpTodayBtn">回到今天</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. 四阶段路线 -->
+      <section class="tab-panel" id="panel-roadmap">
+        <div class="section-header">
+          <h2>2028 考研四阶段路线</h2>
+          <p class="section-sub">基础现状：408四本已简单过完 · 高数快收尾 · 线代/概率/英语/政治待启动</p>
+        </div>
+        <div class="roadmap-list" id="roadmapList"></div>
+      </section>
+
+      <!-- 3. 学习统计 -->
+      <section class="tab-panel" id="panel-stats">
+        <div class="section-header">
+          <h2>进度与统计</h2>
+          <p class="section-sub">保底日完成核心任务同样计入连续打卡</p>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-value" id="statStreak">0</div>
+            <div class="stat-label">连续打卡（天）</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="statTotalHours">0.0</div>
+            <div class="stat-label">累计完成（小时）</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="statDoneTasks">0</div>
+            <div class="stat-label">完成任务（项）</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="statActiveDays">0</div>
+            <div class="stat-label">有效学习日</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">最近 7 天完成情况</h3>
+          <div class="week-chart" id="weekChart"></div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">各科投入占比</h3>
+          <div class="subject-stats" id="subjectStats"></div>
+        </div>
+      </section>
+
+      <!-- 4. 数据与设置 -->
+      <section class="tab-panel" id="panel-settings">
+        <div class="section-header">
+          <h2>计划同步与设置</h2>
+          <p class="section-sub">数据保存在本机浏览器，离线也能打开打卡</p>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">粘贴 JSON 一键更新计划</h3>
+          <p class="card-desc">把新拆解好的计划 JSON 粘贴到下方，点击导入即可追加或覆盖。</p>
+          <textarea class="json-input" id="jsonImportInput" placeholder='{"tasksByDate": {"2026-12-26": [...]}}'></textarea>
+          <div class="btn-row">
+            <button class="primary-btn" id="importPasteBtn">导入粘贴内容</button>
+            <button class="ghost-btn" id="importFileBtn">选择文件</button>
+            <input type="file" id="importFileInput" accept=".json,application/json" hidden />
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">备份与管理</h3>
+          <div class="btn-row wrap">
+            <button class="ghost-btn" id="exportBtn">导出 JSON 备份</button>
+            <button class="ghost-btn" id="toggleThemeBtn">切换深色模式</button>
+            <button class="danger-btn" id="resetBtn">重置为默认考研计划</button>
+          </div>
+        </div>
+
+        <div class="card install-card">
+          <h3 class="card-title">安装到安卓主屏幕</h3>
+          <ol class="install-steps">
+            <li>用安卓 Chrome / Edge 浏览器打开本页面。</li>
+            <li>点击右上角菜单「⋮」。</li>
+            <li>选择「<strong>添加到主屏幕</strong>」或「<strong>安装应用</strong>」。</li>
+            <li>桌面就会生成「研途计划」图标，全屏离线使用。</li>
+          </ol>
+          <button class="primary-btn hidden" id="installPwaBtn">立即安装到手机桌面</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- 悬浮新增按钮 -->
+    <button class="fab" id="addTaskFab" aria-label="新增任务">+</button>
+
+    <!-- 底部导航 -->
+    <nav class="bottom-nav" aria-label="主导航">
+      <button class="nav-item active" data-tab="today">
+        <span class="nav-icon">✓</span>
+        <span class="nav-label">今日</span>
+      </button>
+      <button class="nav-item" data-tab="roadmap">
+        <span class="nav-icon">◎</span>
+        <span class="nav-label">路线</span>
+      </button>
+      <button class="nav-item" data-tab="stats">
+        <span class="nav-icon">▤</span>
+        <span class="nav-label">统计</span>
+      </button>
+      <button class="nav-item" data-tab="settings">
+        <span class="nav-icon">⚙</span>
+        <span class="nav-label">同步</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- 新增/编辑任务弹窗 -->
+  <div class="modal-backdrop hidden" id="taskModalBackdrop">
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <h3 id="modalTitle">新增任务</h3>
+        <button class="icon-btn" id="closeModalBtn" aria-label="关闭">×</button>
+      </div>
+      <form id="taskForm" class="modal-form">
+        <label class="field">
+          <span>任务内容</span>
+          <input type="text" id="taskTitleInput" required maxlength="60" placeholder="例如：高数多元微分错题复盘 10 道" />
+        </label>
+        <div class="field-row">
+          <label class="field">
+            <span>所属科目</span>
+            <select id="taskSubjectInput">
+              <option value="math">数学一</option>
+              <option value="cs408">408</option>
+              <option value="english">英语一</option>
+              <option value="politics">政治</option>
+              <option value="review">复盘</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>预计时长（分钟）</span>
+            <input type="number" id="taskMinutesInput" min="5" max="300" step="5" value="45" required />
+          </label>
+        </div>
+        <label class="field">
+          <span>备注（可选）</span>
+          <input type="text" id="taskNoteInput" maxlength="80" placeholder="例如：课后选择题第1-15题" />
+        </label>
+        <label class="checkbox-row">
+          <input type="checkbox" id="taskMinModeInput" />
+          <span>设为<strong>保底必做</strong>（忙碌/无法去图书馆时保留）</span>
+        </label>
+        <div class="btn-row">
+          <button type="submit" class="primary-btn full">保存任务</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 轻提示 -->
+  <div class="toast" id="toast"></div>
+
+  <script src="./data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
