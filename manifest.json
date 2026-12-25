@@ -1,0 +1,19 @@
+{
+  "name": "研途 · 2028计算机考研计划",
+  "short_name": "研途计划",
+  "description": "专为2028计算机考研（数一/408/英语一/政治）定制的弹性每日计划 PWA",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f6f9",
+  "theme_color": "#2563eb",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
