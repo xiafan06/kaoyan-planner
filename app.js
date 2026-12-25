@@ -13,6 +13,15 @@
   let currentSubjectFilter = 'all';
   let sidebarWidgetMode = 'pie';
 
+  // 专注倒计时状态
+  let timerTaskId = null;
+  let timerSubject = 'math';
+  let timerTotalSec = 0;
+  let timerRemainSec = 0;
+  let timerInterval = null;
+  const TIMER_RADIUS = 76;
+  const TIMER_CIRC = 2 * Math.PI * TIMER_RADIUS;
+
   // 若今天不在初始示例日期里，优先用今天并支持一键模板填充
   if (!state.tasksByDate[currentDate] && state.tasksByDate['2026-12-25']) {
     // 仍以真实今天为准，若今天是2026-12-25会直接命中
@@ -190,7 +199,7 @@
               </div>
             </div>
             <div class="task-actions">
-              ${!t.done ? `<button class="mini-btn go" data-action="go" data-link="${escapeHtml(targetLink)}" data-subject="${t.subject}">${targetLink ? '去完成' : '绑链接'}</button>` : ''}
+              ${!t.done ? `<button class="mini-btn go" data-action="go" data-link="${escapeHtml(targetLink)}" data-subject="${t.subject}">去完成</button>` : ''}
               ${!t.done ? `<button class="mini-btn" data-action="postpone">顺延</button>` : ''}
               <button class="mini-btn danger" data-action="delete">删</button>
             </div>
@@ -460,6 +469,110 @@
     }
   }
 
+  // 专注倒计时控制
+  function formatClock(sec) {
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  }
+
+  function updateTimerDisplay() {
+    document.getElementById('timerClock').textContent = formatClock(timerRemainSec);
+    const circle = document.getElementById('timerProgressCircle');
+    circle.setAttribute('stroke-dasharray', String(TIMER_CIRC));
+    const ratio = timerTotalSec > 0 ? timerRemainSec / timerTotalSec : 0;
+    circle.setAttribute('stroke-dashoffset', String(TIMER_CIRC * (1 - ratio)));
+    document.getElementById('timerToggleBtn').textContent = timerInterval ? '暂停' : (timerRemainSec === 0 ? '已完成' : '开始专注');
+  }
+
+  function stopTimer() {
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+  }
+
+  function openTimerModal(task) {
+    stopTimer();
+    timerTaskId = task.id;
+    timerSubject = task.subject;
+    const mins = Math.max(1, Number(task.minutes) || 25);
+    timerTotalSec = mins * 60;
+    timerRemainSec = timerTotalSec;
+    const meta = window.SUBJECT_META[task.subject] || window.SUBJECT_META.review;
+    const badge = document.getElementById('timerSubjectBadge');
+    badge.className = `badge ${meta.badgeClass}`;
+    badge.textContent = meta.label;
+    document.getElementById('timerTaskTitle').textContent = task.title;
+    document.getElementById('timerStatus').textContent = `预计 ${mins} 分钟 · 准备开始`;
+    document.getElementById('timerModalBackdrop').classList.remove('hidden');
+    updateTimerDisplay();
+    // 打开即自动开始倒计时
+    startTimer();
+  }
+
+  function startTimer() {
+    if (timerInterval || timerRemainSec <= 0) return;
+    document.getElementById('timerStatus').textContent = '专注进行中…';
+    timerInterval = setInterval(() => {
+      timerRemainSec = Math.max(0, timerRemainSec - 1);
+      updateTimerDisplay();
+      if (timerRemainSec === 0) {
+        stopTimer();
+        document.getElementById('timerStatus').textContent = '时间到！太棒了 🎉';
+        if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+        toast('专注倒计时结束，可以打卡啦！');
+      }
+    }, 1000);
+    updateTimerDisplay();
+  }
+
+  function closeTimerModal() {
+    stopTimer();
+    document.getElementById('timerModalBackdrop').classList.add('hidden');
+  }
+
+  document.getElementById('closeTimerBtn').addEventListener('click', closeTimerModal);
+  document.getElementById('timerModalBackdrop').addEventListener('click', (e) => {
+    if (e.target.id === 'timerModalBackdrop') closeTimerModal();
+  });
+
+  document.getElementById('timerToggleBtn').addEventListener('click', () => {
+    if (timerInterval) {
+      stopTimer();
+      document.getElementById('timerStatus').textContent = '已暂停';
+      updateTimerDisplay();
+    } else if (timerRemainSec > 0) {
+      startTimer();
+    }
+  });
+
+  document.getElementById('timerResetBtn').addEventListener('click', () => {
+    stopTimer();
+    timerRemainSec = timerTotalSec;
+    document.getElementById('timerStatus').textContent = '已重置，点击开始';
+    updateTimerDisplay();
+  });
+
+  document.getElementById('timerFinishBtn').addEventListener('click', () => {
+    const list = getTasks(currentDate);
+    const task = list.find((t) => t.id === timerTaskId);
+    if (task && !task.done) {
+      task.done = true;
+      saveState();
+      renderToday();
+      toast('已完成并打卡！');
+    }
+    closeTimerModal();
+  });
+
+  document.getElementById('timerBindLinkBtn').addEventListener('click', () => {
+    closeTimerModal();
+    switchTab('settings');
+    const targetInput = document.querySelector(`[data-subj-link="${timerSubject}"]`);
+    if (targetInput) targetInput.focus();
+  });
+
   // 事件绑定
   document.querySelectorAll('.nav-item').forEach((btn) => {
     btn.addEventListener('click', () => switchTab(btn.dataset.tab));
@@ -565,11 +678,7 @@
     } else if (action === 'go') {
       const rawUrl = (actionBtn.dataset.link || '').trim();
       if (!rawUrl) {
-        switchTab('settings');
-        const subj = actionBtn.dataset.subject;
-        const targetInput = document.querySelector(`[data-subj-link="${subj}"]`);
-        if (targetInput) targetInput.focus();
-        toast('先在这里粘贴该科网址并点保存');
+        openTimerModal(list[idx]);
         return;
       }
       if (/^https?:\/\//i.test(rawUrl)) {
