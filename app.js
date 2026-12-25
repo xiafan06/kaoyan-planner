@@ -16,8 +16,13 @@
   // 专注倒计时状态
   let timerTaskId = null;
   let timerSubject = 'math';
+  let timerTaskTitle = '';
+  let timerTaskLink = '';
   let timerTotalSec = 0;
   let timerRemainSec = 0;
+  let timerEndAt = null;
+  let timerAwaitingConfirm = false;
+  let timerReminded15 = false;
   let timerInterval = null;
   const TIMER_RADIUS = 76;
   const TIMER_CIRC = 2 * Math.PI * TIMER_RADIUS;
@@ -476,13 +481,65 @@
     return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
   }
 
+  function playAlertTone() {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      [523.25, 659.25].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.08, ctx.currentTime + i * 0.22);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.22 + 0.35);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + i * 0.22);
+        osc.stop(ctx.currentTime + i * 0.22 + 0.36);
+      });
+    } catch (_) {}
+  }
+
+  function sendDeviceAlert(title, body) {
+    playAlertTone();
+    if (navigator.vibrate) navigator.vibrate([300, 150, 300]);
+    toast(body);
+    try {
+      if ('Notification' in window && Notification.permission === 'granted') {
+        new Notification(title, { body, icon: './icon.svg' });
+      }
+    } catch (_) {}
+  }
+
+  function openExternalLink(rawUrl) {
+    if (!rawUrl) return;
+    if (/^https?:\/\//i.test(rawUrl)) {
+      window.open(rawUrl, '_blank', 'noopener,noreferrer');
+    } else {
+      window.location.href = rawUrl;
+    }
+  }
+
   function updateTimerDisplay() {
     document.getElementById('timerClock').textContent = formatClock(timerRemainSec);
     const circle = document.getElementById('timerProgressCircle');
     circle.setAttribute('stroke-dasharray', String(TIMER_CIRC));
     const ratio = timerTotalSec > 0 ? timerRemainSec / timerTotalSec : 0;
     circle.setAttribute('stroke-dashoffset', String(TIMER_CIRC * (1 - ratio)));
-    document.getElementById('timerToggleBtn').textContent = timerInterval ? '暂停' : (timerRemainSec === 0 ? '已完成' : '开始专注');
+    const toggleBtn = document.getElementById('timerToggleBtn');
+    const resetBtn = document.getElementById('timerResetBtn');
+    const finishBtn = document.getElementById('timerFinishBtn');
+
+    if (timerAwaitingConfirm) {
+      toggleBtn.textContent = '确认开始';
+      resetBtn.textContent = '取消';
+      finishBtn.classList.add('hidden');
+    } else {
+      toggleBtn.textContent = timerInterval ? '暂停' : (timerRemainSec === 0 ? '已完成' : '继续专注');
+      resetBtn.textContent = '重置';
+      finishBtn.classList.remove('hidden');
+    }
   }
 
   function stopTimer() {
@@ -490,45 +547,65 @@
       clearInterval(timerInterval);
       timerInterval = null;
     }
+    timerEndAt = null;
   }
 
-  function openTimerModal(task) {
+  function openTimerModal(task, rawLink) {
     stopTimer();
     timerTaskId = task.id;
     timerSubject = task.subject;
+    timerTaskTitle = task.title;
+    timerTaskLink = (rawLink || '').trim();
     const mins = Math.max(1, Number(task.minutes) || 25);
     timerTotalSec = mins * 60;
     timerRemainSec = timerTotalSec;
+    timerAwaitingConfirm = true;
+    timerReminded15 = false;
+
     const meta = window.SUBJECT_META[task.subject] || window.SUBJECT_META.review;
     const badge = document.getElementById('timerSubjectBadge');
     badge.className = `badge ${meta.badgeClass}`;
     badge.textContent = meta.label;
     document.getElementById('timerTaskTitle').textContent = task.title;
-    document.getElementById('timerStatus').textContent = `预计 ${mins} 分钟 · 准备开始`;
+    document.getElementById('timerStatus').textContent = timerTaskLink
+      ? `确认开始 ${mins} 分钟倒计时并打开绑定链接？`
+      : `确认开始 ${mins} 分钟专注倒计时？（剩15分钟提醒）`;
     document.getElementById('timerModalBackdrop').classList.remove('hidden');
     updateTimerDisplay();
-    // 打开即自动开始倒计时
-    startTimer();
+  }
+
+  function tickTimer() {
+    if (!timerEndAt) return;
+    timerRemainSec = Math.max(0, Math.round((timerEndAt - Date.now()) / 1000));
+    updateTimerDisplay();
+
+    // 剩余 15 分钟提醒（总时长超过 15 分钟时触发一次）
+    if (!timerReminded15 && timerTotalSec > 15 * 60 && timerRemainSec <= 15 * 60 && timerRemainSec > 0) {
+      timerReminded15 = true;
+      document.getElementById('timerStatus').textContent = '还剩 15 分钟，抓紧收尾！';
+      sendDeviceAlert('还剩 15 分钟！', `「${timerTaskTitle}」只剩 15 分钟啦`);
+    }
+
+    if (timerRemainSec === 0) {
+      stopTimer();
+      document.getElementById('timerStatus').textContent = '时间到！太棒了 🎉';
+      sendDeviceAlert('专注时间到！', `「${timerTaskTitle}」已完成倒计时，记得打卡`);
+    }
   }
 
   function startTimer() {
     if (timerInterval || timerRemainSec <= 0) return;
-    document.getElementById('timerStatus').textContent = '专注进行中…';
-    timerInterval = setInterval(() => {
-      timerRemainSec = Math.max(0, timerRemainSec - 1);
-      updateTimerDisplay();
-      if (timerRemainSec === 0) {
-        stopTimer();
-        document.getElementById('timerStatus').textContent = '时间到！太棒了 🎉';
-        if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
-        toast('专注倒计时结束，可以打卡啦！');
-      }
-    }, 1000);
+    timerAwaitingConfirm = false;
+    timerEndAt = Date.now() + timerRemainSec * 1000;
+    document.getElementById('timerStatus').textContent =
+      timerTotalSec > 15 * 60 ? '专注进行中（剩15分钟提醒）' : '专注进行中…';
+    timerInterval = setInterval(tickTimer, 1000);
     updateTimerDisplay();
   }
 
   function closeTimerModal() {
     stopTimer();
+    timerAwaitingConfirm = false;
     document.getElementById('timerModalBackdrop').classList.add('hidden');
   }
 
@@ -538,7 +615,16 @@
   });
 
   document.getElementById('timerToggleBtn').addEventListener('click', () => {
+    if (timerAwaitingConfirm) {
+      if ('Notification' in window && Notification.permission === 'default') {
+        try { Notification.requestPermission().catch(() => {}); } catch (_) {}
+      }
+      startTimer();
+      if (timerTaskLink) openExternalLink(timerTaskLink);
+      return;
+    }
     if (timerInterval) {
+      timerRemainSec = timerEndAt ? Math.max(0, Math.round((timerEndAt - Date.now()) / 1000)) : timerRemainSec;
       stopTimer();
       document.getElementById('timerStatus').textContent = '已暂停';
       updateTimerDisplay();
@@ -548,9 +634,14 @@
   });
 
   document.getElementById('timerResetBtn').addEventListener('click', () => {
+    if (timerAwaitingConfirm) {
+      closeTimerModal();
+      return;
+    }
     stopTimer();
     timerRemainSec = timerTotalSec;
-    document.getElementById('timerStatus').textContent = '已重置，点击开始';
+    timerReminded15 = false;
+    document.getElementById('timerStatus').textContent = '已重置，点击继续专注';
     updateTimerDisplay();
   });
 
@@ -677,15 +768,8 @@
       renderToday();
     } else if (action === 'go') {
       const rawUrl = (actionBtn.dataset.link || '').trim();
-      if (!rawUrl) {
-        openTimerModal(list[idx]);
-        return;
-      }
-      if (/^https?:\/\//i.test(rawUrl)) {
-        window.open(rawUrl, '_blank', 'noopener,noreferrer');
-      } else {
-        window.location.href = rawUrl;
-      }
+      openTimerModal(list[idx], rawUrl);
+      return;
     } else if (action === 'postpone') {
       const [item] = list.splice(idx, 1);
       const nextDate = shiftDate(currentDate, 1);
