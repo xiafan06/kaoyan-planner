@@ -7,7 +7,7 @@ window.SUBJECT_META = {
 };
 
 window.DEFAULT_DATA = {
-  examDate: '2027-12-25',
+  examDate: '2027-12-19',
   theme: 'light',
   modeByDate: {},
   roadmap: [
@@ -91,13 +91,8 @@ window.DEFAULT_DATA = {
       { id: 't-1226-7', title: '睡前复盘：标记高数最后一章难点', subject: 'review', minutes: 10, minMode: true, done: false, note: '' }
     ],
     '2026-12-27': [
-      { id: 't-1227-1', title: '英语1883核心词：复习 + 新背 50 词', subject: 'english', minutes: 35, minMode: true, done: false, note: '' },
-      { id: 't-1227-2', title: '数一：高数最后一章9讲综合刷题巩固', subject: 'math', minutes: 85, minMode: false, done: false, note: '把两天听完的9讲通过做题消化' },
-      { id: 't-1227-3', title: '数一：高数最后一章错题订正与方法总结', subject: 'math', minutes: 50, minMode: true, done: false, note: '' },
-      { id: 't-1227-4', title: '408：串与 KMP 模式匹配核心梳理', subject: 'cs408', minutes: 70, minMode: false, done: false, note: '手动推一遍 next 数组' },
-      { id: 't-1227-5', title: '408：串/数组选择题 12 道 + 订正', subject: 'cs408', minutes: 35, minMode: false, done: false, note: '' },
-      { id: 't-1227-6', title: '英语一：长难句 2 句（状语从句）', subject: 'english', minutes: 30, minMode: false, done: false, note: '' },
-      { id: 't-1227-7', title: '周复盘：统计本周完成率 & 顺延清零', subject: 'review', minutes: 15, minMode: true, done: false, note: '' }
+      { id: 't-1227-1', title: '【休息日】英语1883核心词 轻量复习 20 词', subject: 'english', minutes: 15, minMode: true, done: false, note: '每周留一天彻底放松，单词刷个脸熟即可' },
+      { id: 't-1227-2', title: '【休息日】睡前 10 分钟周复盘 & 下周弹性调整', subject: 'review', minutes: 10, minMode: true, done: false, note: '不安排新课和刷题，好好休息充好电！' }
     ],
     '2026-12-28': [
       { id: 't-1228-1', title: '英语1883核心词：复习 + 新背 60 词', subject: 'english', minutes: 35, minMode: true, done: false, note: '' },
@@ -152,13 +147,8 @@ window.DEFAULT_DATA = {
       { id: 't-0102-7', title: '睡前复盘', subject: 'review', minutes: 10, minMode: true, done: false, note: '' }
     ],
     '2027-01-03': [
-      { id: 't-0103-1', title: '英语1883核心词：复习 + 新背 60 词', subject: 'english', minutes: 35, minMode: true, done: false, note: '' },
-      { id: 't-0103-2', title: '数一：矩阵专题巩固与错题订正', subject: 'math', minutes: 80, minMode: true, done: false, note: '' },
-      { id: 't-0103-3', title: '数一：高数薄弱章节回头练 5 题', subject: 'math', minutes: 60, minMode: false, done: false, note: '' },
-      { id: 't-0103-4', title: '408：B树 / B+树 & 散列表框架整理', subject: 'cs408', minutes: 75, minMode: false, done: false, note: '对比插入删除与冲突处理' },
-      { id: 't-0103-5', title: '408：散列表/B树选择题 15 道', subject: 'cs408', minutes: 45, minMode: false, done: false, note: '' },
-      { id: 't-0103-6', title: '英语一：长难句 2 句精析', subject: 'english', minutes: 30, minMode: false, note: '' },
-      { id: 't-0103-7', title: '周复盘：清理未完任务 & 下周节奏微调', subject: 'review', minutes: 15, minMode: true, done: false, note: '' }
+      { id: 't-0103-1', title: '【休息日】英语1883核心词 轻量复习 20 词', subject: 'english', minutes: 15, minMode: true, done: false, note: '周日固定放松日，出门散步/运动都行' },
+      { id: 't-0103-2', title: '【休息日】周复盘：清理未完项 & 下周节奏微调', subject: 'review', minutes: 10, minMode: true, done: false, note: '充好电再迎接新一周' }
     ],
     '2027-01-04': [
       { id: 't-0104-1', title: '英语1883核心词：复习 + 新背 60 词', subject: 'english', minutes: 35, minMode: true, done: false, note: '' },
