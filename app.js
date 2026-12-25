@@ -11,6 +11,7 @@
   let state = loadState();
   let currentDate = formatDate(new Date());
   let currentSubjectFilter = 'all';
+  let sidebarWidgetMode = 'pie';
 
   // 若今天不在初始示例日期里，优先用今天并支持一键模板填充
   if (!state.tasksByDate[currentDate] && state.tasksByDate['2026-12-25']) {
@@ -197,6 +198,108 @@
 
     const streak = computeStreak();
     document.getElementById('streakCount').textContent = streak;
+    renderTodayPie(scoped);
+    renderMonthCalendar();
+  }
+
+  function formatDurationShort(min) {
+    if (!min || min <= 0) return '0h';
+    if (min < 60) return `${min}m`;
+    const h = min / 60;
+    return Number.isInteger(h) ? `${h}h` : `${h.toFixed(1)}h`;
+  }
+
+  function renderMonthCalendar() {
+    const grid = document.getElementById('monthCalGrid');
+    const title = document.getElementById('monthCalTitle');
+    if (!grid || !title) return;
+
+    const d = parseDate(currentDate);
+    const year = d.getFullYear();
+    const month = d.getMonth();
+    const todayStr = formatDate(new Date());
+    title.textContent = `${year}年${month + 1}月`;
+
+    const firstWeekday = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    let html = '';
+
+    for (let i = 0; i < firstWeekday; i++) {
+      html += '<div class="cal-day-cell empty"></div>';
+    }
+
+    for (let day = 1; day <= daysInMonth; day++) {
+      const ds = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+      const list = state.tasksByDate[ds] || [];
+      const totalMin = list.reduce((sum, t) => sum + (Number(t.minutes) || 0), 0);
+      const doneMin = list.filter((t) => t.done).reduce((sum, t) => sum + (Number(t.minutes) || 0), 0);
+      const pct = totalMin ? Math.min(100, Math.round((doneMin / totalMin) * 100)) : 0;
+      const isSelected = ds === currentDate;
+      const isToday = ds === todayStr;
+
+      html += `
+        <button class="cal-day-cell ${isSelected ? 'selected' : ''} ${isToday ? 'today' : ''} ${doneMin > 0 ? 'has-study' : ''}" data-date="${ds}" title="${ds} 已学 ${doneMin} 分钟">
+          <span class="cal-ring" style="--pct:${pct}">
+            <span class="cal-ring-inner">${day}</span>
+          </span>
+          <span class="cal-hours">${doneMin > 0 ? formatDurationShort(doneMin) : (totalMin > 0 ? '待' : '')}</span>
+        </button>
+      `;
+    }
+    grid.innerHTML = html;
+  }
+
+  function renderTodayPie(tasks) {
+    const svg = document.getElementById('todayPieSvg');
+    const legend = document.getElementById('todayPieLegend');
+    if (!svg || !legend) return;
+
+    const total = tasks.length;
+    const doneTasks = tasks.filter((t) => t.done);
+    const pendingCount = total - doneTasks.length;
+    const pct = total ? Math.round((doneTasks.length / total) * 100) : 0;
+
+    const r = 44;
+    const c = 2 * Math.PI * r;
+    let segments = '';
+    const legendRows = [];
+
+    if (total > 0 && doneTasks.length > 0) {
+      let offset = 0;
+      const doneBySubj = {};
+      doneTasks.forEach((t) => {
+        doneBySubj[t.subject] = (doneBySubj[t.subject] || 0) + 1;
+      });
+
+      Object.entries(window.SUBJECT_META).forEach(([key, meta]) => {
+        const count = doneBySubj[key] || 0;
+        if (!count) return;
+        const dash = (count / total) * c;
+        segments += `<circle cx="60" cy="60" r="${r}" fill="none" stroke="${meta.color}" stroke-width="18" stroke-dasharray="${dash.toFixed(2)} ${(c - dash).toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 60 60)"></circle>`;
+        offset += dash;
+        legendRows.push(`
+          <div class="pie-legend-row">
+            <span class="pie-legend-left"><span class="pie-dot" style="background:${meta.color}"></span>已完成 · ${meta.label}</span>
+            <strong>${count}</strong>
+          </div>
+        `);
+      });
+    }
+
+    legendRows.push(`
+      <div class="pie-legend-row">
+        <span class="pie-legend-left"><span class="pie-dot" style="background:var(--surface-muted); border:1px solid var(--border)"></span>待完成</span>
+        <strong>${pendingCount}</strong>
+      </div>
+    `);
+
+    svg.innerHTML = `
+      <circle class="pie-track" cx="60" cy="60" r="${r}" fill="none" stroke-width="18"></circle>
+      ${segments}
+      <text class="pie-center-pct" x="60" y="55">${pct}%</text>
+      <text class="pie-center-sub" x="60" y="72">${doneTasks.length}/${total} 项</text>
+    `;
+    legend.innerHTML = legendRows.join('');
   }
 
   function renderRoadmap() {
@@ -411,6 +514,25 @@
     if (!btn) return;
     currentSubjectFilter = btn.dataset.subject;
     document.querySelectorAll('.chip').forEach((c) => c.classList.toggle('active', c === btn));
+    renderToday();
+  });
+
+  document.querySelectorAll('.widget-toggle-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      sidebarWidgetMode = btn.dataset.widget;
+      document.querySelectorAll('.widget-toggle-btn').forEach((b) => b.classList.toggle('active', b === btn));
+      const isPie = sidebarWidgetMode === 'pie';
+      document.getElementById('sidebarWidgetTitle').textContent = isPie ? '任务完成分布' : '本月学习日历';
+      document.getElementById('widgetPieView').classList.toggle('hidden', !isPie);
+      document.getElementById('widgetCalendarView').classList.toggle('hidden', isPie);
+      if (!isPie) renderMonthCalendar();
+    });
+  });
+
+  document.getElementById('monthCalGrid').addEventListener('click', (e) => {
+    const cell = e.target.closest('.cal-day-cell[data-date]');
+    if (!cell) return;
+    currentDate = cell.dataset.date;
     renderToday();
   });
 
