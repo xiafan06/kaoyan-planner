@@ -39,6 +39,7 @@
       modeByDate: parsed.modeByDate || {},
       roadmap: Array.isArray(parsed.roadmap) ? parsed.roadmap : base.roadmap,
       dailyTemplate: Array.isArray(parsed.dailyTemplate) ? parsed.dailyTemplate : base.dailyTemplate,
+      subjectLinks: parsed.subjectLinks && typeof parsed.subjectLinks === 'object' ? parsed.subjectLinks : {},
       tasksByDate: parsed.tasksByDate && typeof parsed.tasksByDate === 'object' ? parsed.tasksByDate : base.tasksByDate
     };
   }
@@ -175,6 +176,7 @@
       listEl.innerHTML = sorted.map((t) => {
         const meta = window.SUBJECT_META[t.subject] || window.SUBJECT_META.review;
         const dimmed = mode === 'minimum' && !t.minMode;
+        const targetLink = (t.link || '').trim() || (state.subjectLinks && state.subjectLinks[t.subject]) || '';
         return `
           <article class="task-card ${t.done ? 'done' : ''} ${dimmed ? 'dimmed' : ''}" data-id="${t.id}">
             <button class="task-check" data-action="toggle" aria-label="切换完成状态">${t.done ? '✓' : ''}</button>
@@ -188,6 +190,7 @@
               </div>
             </div>
             <div class="task-actions">
+              ${!t.done && targetLink ? `<button class="mini-btn go" data-action="go" data-link="${escapeHtml(targetLink)}">去完成</button>` : ''}
               ${!t.done ? `<button class="mini-btn" data-action="postpone">顺延</button>` : ''}
               <button class="mini-btn danger" data-action="delete">删</button>
             </div>
@@ -404,6 +407,14 @@
     if (tabName === 'stats') renderStats();
     if (tabName === 'roadmap') renderRoadmap();
     if (tabName === 'today') renderToday();
+    if (tabName === 'settings') renderSubjectLinkInputs();
+  }
+
+  function renderSubjectLinkInputs() {
+    const links = state.subjectLinks || {};
+    document.querySelectorAll('[data-subj-link]').forEach((input) => {
+      input.value = links[input.dataset.subjLink] || '';
+    });
   }
 
   function openModal() {
@@ -551,6 +562,14 @@
       list[idx].done = !list[idx].done;
       saveState();
       renderToday();
+    } else if (action === 'go') {
+      const rawUrl = (actionBtn.dataset.link || '').trim();
+      if (!rawUrl) return;
+      if (/^https?:\/\//i.test(rawUrl)) {
+        window.open(rawUrl, '_blank', 'noopener,noreferrer');
+      } else {
+        window.location.href = rawUrl;
+      }
     } else if (action === 'postpone') {
       const [item] = list.splice(idx, 1);
       const nextDate = shiftDate(currentDate, 1);
@@ -594,6 +613,7 @@
       subject: document.getElementById('taskSubjectInput').value,
       minutes: Number(document.getElementById('taskMinutesInput').value) || 30,
       note: document.getElementById('taskNoteInput').value.trim(),
+      link: document.getElementById('taskLinkInput').value.trim(),
       minMode: document.getElementById('taskMinModeInput').checked,
       done: false
     };
@@ -602,6 +622,16 @@
     closeModal();
     renderToday();
     toast('已添加新任务');
+  });
+
+  document.getElementById('saveSubjectLinksBtn').addEventListener('click', () => {
+    state.subjectLinks = state.subjectLinks || {};
+    document.querySelectorAll('[data-subj-link]').forEach((input) => {
+      state.subjectLinks[input.dataset.subjLink] = input.value.trim();
+    });
+    saveState();
+    renderToday();
+    toast('已保存各科跳转绑定');
   });
 
   document.getElementById('importPasteBtn').addEventListener('click', () => {
