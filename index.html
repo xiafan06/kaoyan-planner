@@ -84,6 +84,30 @@
               <button class="chip" data-subject="politics">政治</button>
               <button class="chip" data-subject="review">复盘</button>
             </div>
+
+            <!-- 今日任务完成饼状图 / 本月学习日历切换 -->
+            <div class="card pie-card">
+              <div class="widget-head">
+                <h3 class="card-title" id="sidebarWidgetTitle">任务完成分布</h3>
+                <div class="widget-toggle" role="tablist" aria-label="视图切换">
+                  <button class="widget-toggle-btn active" data-widget="pie">饼图</button>
+                  <button class="widget-toggle-btn" data-widget="calendar">月历</button>
+                </div>
+              </div>
+              <div class="pie-layout" id="widgetPieView">
+                <svg class="pie-svg" viewBox="0 0 120 120" id="todayPieSvg" aria-label="任务完成饼状图">
+                  <circle class="pie-track" cx="60" cy="60" r="44" fill="none" stroke-width="18"></circle>
+                </svg>
+                <div class="pie-legend" id="todayPieLegend"></div>
+              </div>
+              <div class="month-cal-wrap hidden" id="widgetCalendarView">
+                <div class="month-cal-meta" id="monthCalTitle">2026年12月</div>
+                <div class="month-cal-weekdays">
+                  <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+                </div>
+                <div class="month-cal-grid" id="monthCalGrid"></div>
+              </div>
+            </div>
           </div>
 
           <div class="today-main">
