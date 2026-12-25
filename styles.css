@@ -1063,6 +1063,83 @@ html, body {
   color: var(--primary-text);
 }
 
+.timer-sheet {
+  text-align: center;
+}
+
+.timer-sheet .modal-header {
+  text-align: left;
+  align-items: flex-start;
+}
+
+.timer-ring-wrap {
+  position: relative;
+  width: 196px;
+  height: 196px;
+  margin: 8px auto 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.timer-svg {
+  width: 196px;
+  height: 196px;
+}
+
+.timer-track {
+  stroke: var(--surface-muted);
+}
+
+.timer-progress {
+  stroke: var(--primary);
+  transition: stroke-dashoffset 0.35s linear;
+}
+
+.timer-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.timer-clock {
+  font-size: 38px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.timer-status {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.timer-actions {
+  display: grid;
+  grid-template-columns: 1.3fr 0.7fr 1.1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.success-btn {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.timer-bind-link {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 12px;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 4px;
+}
+
 .hidden {
   display: none !important;
 }
